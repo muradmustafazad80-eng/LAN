@@ -113,6 +113,17 @@ export function ReservationSection() {
       return
     }
 
+    const phoneDigits = phone.replace(/\D/g, '')
+    const normalizedPhone = phoneDigits.startsWith('994')
+      ? phoneDigits
+      : phoneDigits.startsWith('0')
+        ? `994${phoneDigits.slice(1)}`
+        : phoneDigits
+    if (!/^994(?:10|50|51|55|60|70|77|99)\d{7}$/.test(normalizedPhone)) {
+      setError('Düzgün Azərbaycan mobil nömrəsi daxil edin: +994 XX XXX XX XX.')
+      return
+    }
+
     setSubmitting(true)
     setError('')
     try {
@@ -121,7 +132,7 @@ export function ReservationSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customerName: name,
-          customerPhone: phone,
+          customerPhone: normalizedPhone,
           barberId,
           serviceId,
           dateTime: `${date}T${time}:00`,
@@ -133,7 +144,7 @@ export function ReservationSection() {
       if (bookingRes.success) {
         setResult({ done: true, gift: false, name })
       } else if (res.status === 401) {
-        setError('Rezervasiya üçün əvvəlcə hesabınıza daxil olun. Sonra yenidən cəhd edin.')
+        setError('Rezervasiya üçün giriş tələb olunur. Səhifəni yeniləyib yenidən cəhd edin.')
       } else {
         setError(bookingRes.error || 'Rezervasiya yaradıla bilmədi.')
       }
@@ -241,7 +252,7 @@ export function ReservationSection() {
                   <GlowButton type="submit" full disabled={submitting || loadingOptions || loadingSlots || !barberId || !serviceId || !date || !time} className="bg-primary px-6 py-3.5 text-sm font-medium tracking-widest text-primary-foreground transition-opacity hover:opacity-90">
                     {submitting ? 'GÖNDƏRİLİR...' : 'TƏSDİQ ET'}
                   </GlowButton>
-                  <p className="text-center text-xs text-muted-foreground">Rezervasiya üçün hesabınıza daxil olmalısınız.</p>
+                  <p className="text-center text-xs text-muted-foreground">Hesabınız olmasa da rezervasiya edə bilərsiniz.</p>
                 </form>
               )}
             </div>
